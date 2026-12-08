@@ -104,7 +104,7 @@
         <!-- Search Bar -->
         <div class="hidden md:flex items-center relative w-72 lg:w-96">
             <i data-lucide="search" class="w-4 h-4 absolute left-3.5 text-slate-400"></i>
-            <input type="text" id="search-input" placeholder="Пошук по 16 темах..." 
+            <input type="text" id="search-input" placeholder="Пошук по темах та мініпроєктах..." 
                    class="w-full bg-slate-100 text-sm text-slate-800 pl-10 pr-4 py-2 rounded-xl border border-transparent focus:bg-white focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100 transition-all font-medium">
         </div>
 
@@ -213,7 +213,7 @@
                 </div>
 
                 <!-- Theory Section -->
-                <div class="space-y-4 mb-6">
+                <div id="topic-theory-section" class="space-y-4 mb-6">
                     <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
                         <i data-lucide="file-text" class="w-4 h-4 text-teal-600"></i> Теорія
                     </h3>
@@ -223,7 +223,7 @@
                 </div>
 
                 <!-- Practical Advice -->
-                <div class="p-4 rounded-xl bg-teal-50/70 border border-teal-200/80 mb-6">
+                <div id="topic-fact-box" class="p-4 rounded-xl bg-teal-50/70 border border-teal-200/80 mb-6">
                     <h4 class="font-bold text-teal-900 text-sm mb-1 flex items-center gap-2">
                         <i data-lucide="lightbulb" class="w-4 h-4 text-teal-600"></i> Практична порада
                     </h4>
@@ -233,7 +233,7 @@
                 </div>
 
                 <!-- Topic Useful Resources -->
-                <div class="p-4 rounded-xl bg-white border border-slate-200 mb-6 shadow-2xs">
+                <div id="topic-resources-box" class="p-4 rounded-xl bg-white border border-slate-200 mb-6 shadow-2xs">
                     <h4 class="font-bold text-slate-900 text-sm mb-2.5 flex items-center gap-2">
                         <i data-lucide="bookmark" class="w-4 h-4 text-teal-600"></i>
                         <span id="topic-resources-heading">Корисні ресурси до теми</span>
@@ -244,7 +244,7 @@
                 </div>
 
                 <!-- Task Box (3 Levels) -->
-                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 mb-6">
+                <div id="topic-tasks-box" class="p-4 rounded-xl bg-slate-50 border border-slate-200 mb-6">
                     <div class="flex items-center justify-between gap-2 mb-3">
                         <h4 class="font-bold text-slate-900 text-sm flex items-center gap-2">
                             <i data-lucide="target" class="w-4 h-4 text-teal-600"></i> Завдання для самостійної роботи
@@ -258,14 +258,40 @@
                     </div>
                 </div>
 
+                <!-- Module Mini-Project View (Displayed when selected from sidebar menu) -->
+                <div id="module-miniproject-view" class="hidden space-y-6 mb-6">
+                    <div class="p-5 rounded-2xl bg-gradient-to-br from-teal-900 to-slate-900 text-white border border-teal-700/60 shadow-md">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-teal-500/20 text-teal-300 border border-teal-400/30 flex items-center gap-1.5">
+                                <i data-lucide="sparkles" class="w-4 h-4"></i> Підсумкова творча робота модуля
+                            </span>
+                            <button id="load-miniproject-btn" class="px-3.5 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 transition-all shadow-sm cursor-pointer">
+                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                                <span>Відновити стартовий шаблон</span>
+                            </button>
+                        </div>
+                        <h3 class="text-sm font-bold text-teal-300 uppercase tracking-wider mb-1">Творче завдання</h3>
+                        <p id="miniproject-goal" class="text-sm text-slate-200 leading-relaxed"></p>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                        <h4 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                            <i data-lucide="check-square" class="w-4 h-4 text-teal-600"></i> Критерії оцінювання та вимоги до реалізації
+                        </h4>
+                        <ul id="miniproject-requirements" class="list-disc pl-5 space-y-2 text-xs lg:text-sm text-slate-700 leading-relaxed"></ul>
+                    </div>
+
+                    <div id="miniproject-teacher-note" class="hidden p-4 rounded-2xl bg-teal-50 border border-teal-200 text-xs lg:text-sm text-slate-800 space-y-1.5"></div>
+                </div>
+
                 <!-- Topic Navigation Buttons -->
                 <div class="mt-auto pt-6 border-t border-slate-100 flex items-center justify-between gap-4">
                     <button id="prev-topic-btn" class="px-4 py-2 rounded-xl border border-slate-200 hover:border-slate-300 text-slate-700 text-xs font-bold flex items-center gap-2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
                         <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                        <span>Попередня тема</span>
+                        <span id="prev-btn-label">Попередня тема</span>
                     </button>
                     <button id="next-topic-btn" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold flex items-center gap-2 transition-colors shadow-sm shadow-teal-600/20 disabled:opacity-40 disabled:cursor-not-allowed">
-                        <span>Наступна тема</span>
+                        <span id="next-btn-label">Наступна тема</span>
                         <i data-lucide="arrow-right" class="w-4 h-4"></i>
                     </button>
                 </div>
@@ -687,7 +713,52 @@ function mousePressed() {
   ellipse(mouseX, mouseY, 36, 36);
 }`
                     }
-                ]
+                ],
+                miniProject: {
+                    title: "Мініпроєкт 1. Генеративний арт-постер «Геометрія ритму»",
+                    goal: "Створіть інтерактивний генеративний постер, що поєднує вкладені цикли, геометричні примітиви, палітру кольорів та реакцію на рух або клік миші.",
+                    requirements: [
+                        "Використати щонайменше два типи примітивів (ellipse, rect, line або triangle).",
+                        "Застосувати вкладений цикл for для побудови ритмічної сітки.",
+                        "Реалізувати інтерактивність через mouseX / mouseY або mousePressed()."
+                    ],
+                    teacherNote: "Оцінюється коректність границь циклу, гармонійність палітри та відсутність перевантаження полотна. Зверніть увагу на використання map() та random().",
+                    starterCode: `// Мініпроєкт 1: Генеративний арт-постер
+let seed = 42;
+
+function setup() {
+  createCanvas(360, 360);
+  rectMode(CENTER);
+}
+
+function draw() {
+  randomSeed(seed);
+  background(15, 23, 42);
+  let step = 45;
+
+  for (let x = step; x < width; x += step) {
+    for (let y = step; y < height; y += step) {
+      let d = dist(x, y, mouseX, mouseY);
+      let size = map(d, 0, 250, 36, 10, true);
+      
+      if (random() > 0.5) {
+        fill(20, 184, 166, 210);
+        noStroke();
+        ellipse(x, y, size, size);
+      } else {
+        noFill();
+        stroke(204, 251, 241);
+        strokeWeight(2);
+        rect(x, y, size, size, 6);
+      }
+    }
+  }
+}
+
+function mousePressed() {
+  seed = floor(random(1000)); // Нова композиція при кліку
+}`
+                }
             },
             {
                 moduleTitle: "Модуль 2. Функціональне та об’єктно-орієнтоване програмування",
@@ -954,7 +1025,64 @@ function draw() {
   }
 }`
                     }
-                ]
+                ],
+                miniProject: {
+                    title: "Мініпроєкт 2. Інтерактивний фрактальний сад із частинками",
+                    goal: "Поєднайте рекурсивну побудову фрактального дерева з об'єктно-орієнтованою системою частинок (пелюсток або світлячків), що реагують на дії користувача.",
+                    requirements: [
+                        "Реалізувати рекурсивну функцію побудови гілок із умовою виходу.",
+                        "Описати власний клас (class) для рухомих частинок із методами update() та show().",
+                        "Додати керування кутом нахилу або вітром за допомогою курсора миші."
+                    ],
+                    teacherNote: "Перевірте дотримання балансу між глибиною рекурсії (поріг зупинки не менше 8–10 пікселів) та кількістю об'єктів у масиві частинок для стабільної частоти кадрів.",
+                    starterCode: `// Мініпроєкт 2: Фрактальний сад та світлячки
+class Firefly {
+  constructor() {
+    this.x = random(width);
+    this.y = random(height * 0.7);
+    this.angle = random(TWO_PI);
+  }
+  update() {
+    this.angle += 0.05;
+    this.x += cos(this.angle) * 0.8;
+    this.y += sin(this.angle * 0.7) * 0.6;
+  }
+  show() {
+    noStroke();
+    fill(153, 246, 228, 180);
+    ellipse(this.x, this.y, 6, 6);
+  }
+}
+
+let fireflies = [];
+
+function setup() {
+  createCanvas(360, 360);
+  for (let i = 0; i < 20; i++) fireflies.push(new Firefly());
+}
+
+function draw() {
+  background(15, 23, 42);
+  for (let f of fireflies) {
+    f.update();
+    f.show();
+  }
+  translate(width / 2, height);
+  stroke(20, 184, 166);
+  branch(75);
+}
+
+function branch(len) {
+  strokeWeight(len * 0.08);
+  line(0, 0, 0, -len);
+  translate(0, -len);
+  if (len > 10) {
+    let spread = map(mouseX, 0, width, 0.2, 0.8);
+    push(); rotate(spread); branch(len * 0.68); pop();
+    push(); rotate(-spread); branch(len * 0.68); pop();
+  }
+}`
+                }
             },
             {
                 moduleTitle: "Модуль 3. Робота із растровою графікою, кривими та мультимедіа",
@@ -1242,7 +1370,47 @@ function draw() {
   box(100);
 }`
                     }
-                ]
+                ],
+                miniProject: {
+                    title: "Мініпроєкт 3. Кінетична типографіка та процедурна мозаїка",
+                    goal: "Розробіть динамічну медіакомпозицію, що поєднує масив текстових символів, хвильову анімацію на основі шуму Перліна (noise) та матричні трансформації.",
+                    requirements: [
+                        "Використати масив слів або символів для побудови типографічної композиції.",
+                        "Застосувати функції push(), pop(), translate() або rotate() для анімації елементів.",
+                        "Реалізувати плавну зміну кольору або масштабу за допомогою sin() або noise()."
+                    ],
+                    teacherNote: "Зверніть увагу на коректне використання індексів масиву через оператор остачі від ділення (%) та читабельність тексту на фоні.",
+                    starterCode: `// Мініпроєкт 3: Кінетична типографіка
+let letters = "КРЕАТИВНИЙ КОД ".split("");
+
+function setup() {
+  createCanvas(360, 360);
+  textFont('Fira Code');
+  textAlign(CENTER, CENTER);
+}
+
+function draw() {
+  background(15, 23, 42);
+  let cols = 10;
+  let step = width / cols;
+
+  for (let i = 0; i < cols; i++) {
+    for (let j = 0; j < cols; j++) {
+      let x = i * step + step / 2;
+      let y = j * step + step / 2;
+      let n = noise(i * 0.2, j * 0.2, frameCount * 0.03);
+      
+      push();
+      translate(x, y);
+      rotate(map(n, 0, 1, -PI / 2, PI / 2));
+      fill(20, 184, 166, map(n, 0, 1, 80, 255));
+      textSize(map(n, 0, 1, 10, 22));
+      text(letters[(i + j) % letters.length], 0, 0);
+      pop();
+    }
+  }
+}`
+                }
             },
             {
                 moduleTitle: "Модуль 4. Інтерфейс програмного продукту",
@@ -1535,22 +1703,79 @@ function draw() {
   }
 }`
                     }
-                ]
+                ],
+                miniProject: {
+                    title: "Мініпроєкт 4. Інтерактивний дашборд та векторна інсталяція",
+                    goal: "Створіть інтерактивний програмний продукт із елементами графічного інтерфейсу (GUI-регуляторами), який візуалізує набір даних та реагує на дії користувача.",
+                    requirements: [
+                        "Додати щонайменше один елемент керування GUI (createSlider або createButton).",
+                        "Візуалізувати масив числових даних із підписами та підсвічуванням активних елементів.",
+                        "Забезпечити миттєве оновлення графіки при зміні параметрів інтерфейсу."
+                    ],
+                    teacherNote: "Оцінюється ергономіка розташування елементів керування (щоб слайдер не перекривав ключову графіку), інтерактивність та повнота візуалізації даних.",
+                    starterCode: `// Мініпроєкт 4: Інтерактивний дашборд даних
+let metrics = [45, 82, 64, 95, 73, 88];
+let labels = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+let scaleSlider;
+
+function setup() {
+  createCanvas(360, 320);
+  scaleSlider = createSlider(50, 220, 160);
+  scaleSlider.position(20, 18);
+}
+
+function draw() {
+  background(248, 250, 252);
+  let maxH = scaleSlider.value();
+  let colW = (width - 40) / metrics.length;
+
+  fill(51, 65, 85);
+  noStroke();
+  textSize(11);
+  textAlign(LEFT);
+  text("Масштаб висоти: " + maxH + "px", 165, 31);
+
+  for (let i = 0; i < metrics.length; i++) {
+    let x = 20 + i * colW;
+    let h = map(metrics[i], 0, 100, 10, maxH);
+    let hover = mouseX > x && mouseX < x + colW - 8 && mouseY > height - 35 - h;
+
+    fill(hover ? '#0f172a' : '#0d9488');
+    rect(x, height - 35 - h, colW - 8, h, 6);
+
+    fill(15, 23, 42);
+    textAlign(CENTER);
+    text(labels[i], x + (colW - 8) / 2, height - 16);
+    if (hover) text(metrics[i] + "%", x + (colW - 8) / 2, height - 42 - h);
+  }
+}`
+                }
             }
         ];
 
         // State Management
-        let currentTopicId = 1;
-        let completedTopics = new Set(JSON.parse(localStorage.getItem('completed_topics_teal') || '[]'));
+        let currentItemKey = 'topic-1';
+        let completedItems = new Set(JSON.parse(localStorage.getItem('completed_topics_teal') || '[]').map(item =>
+            typeof item === 'number' ? `topic-${item}` : item
+        ));
         let isTeacherMode = localStorage.getItem('teacher_mode_teal') === 'true';
         const TEACHER_PASSCODE = 'teacher2026';
+
+        // Flat ordered navigation list (Topics + Mini-projects at the end of each module)
+        const navSequence = [];
+        courseData.forEach((mod, mIdx) => {
+            mod.topics.forEach(t => navSequence.push({ key: `topic-${t.id}`, type: 'topic', id: t.id, moduleIndex: mIdx }));
+            if (mod.miniProject) {
+                navSequence.push({ key: `mp-${mIdx + 1}`, type: 'miniproject', moduleIndex: mIdx });
+            }
+        });
 
         function handleTeacherModeClick() {
             if (isTeacherMode) {
                 isTeacherMode = false;
                 localStorage.setItem('teacher_mode_teal', 'false');
                 updateTeacherModeUI();
-                selectTopic(currentTopicId);
+                selectItem(currentItemKey);
             } else {
                 openTeacherModal();
             }
@@ -1560,20 +1785,43 @@ function draw() {
             const modal = document.getElementById('teacher-modal');
             const input = document.getElementById('teacher-password-input');
             const err = document.getElementById('teacher-password-error');
-            if (!modal || !input) return;
-
-            input.value = '';
             if (err) err.classList.add('hidden');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            setTimeout(() => input.focus(), 50);
+            if (input) input.value = '';
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                setTimeout(() => { if (input) input.focus(); }, 50);
+            }
         }
 
         function closeTeacherModal() {
             const modal = document.getElementById('teacher-modal');
-            if (!modal) return;
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function updateTeacherModeUI() {
+            const btn = document.getElementById('teacher-mode-btn');
+            const badge = document.getElementById('teacher-badge-indicator');
+            if (btn) {
+                if (isTeacherMode) {
+                    btn.className = 'px-3 py-1.5 rounded-xl border border-teal-600 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm';
+                    btn.innerHTML = `<i data-lucide="unlock" class="w-4 h-4 text-teal-100"></i><span class="hidden sm:inline">Режим вчителя</span>`;
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition-all';
+                    btn.innerHTML = `<i data-lucide="lock" class="w-4 h-4 text-teal-600"></i><span class="hidden sm:inline">Для вчителя</span>`;
+                }
+            }
+            if (badge) {
+                if (isTeacherMode) {
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            }
+            if (window.lucide) lucide.createIcons();
         }
 
         function verifyTeacherPassword() {
@@ -1587,29 +1835,12 @@ function draw() {
                 localStorage.setItem('teacher_mode_teal', 'true');
                 closeTeacherModal();
                 updateTeacherModeUI();
-                selectTopic(currentTopicId);
+                selectItem(currentItemKey);
             } else {
                 if (err) err.classList.remove('hidden');
                 input.focus();
                 input.select();
             }
-        }
-
-        function updateTeacherModeUI() {
-            const btn = document.getElementById('teacher-mode-btn');
-            const badge = document.getElementById('teacher-badge-indicator');
-            if (!btn) return;
-
-            if (isTeacherMode) {
-                btn.className = 'px-3 py-1.5 rounded-xl border border-teal-600 bg-teal-600 text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm shadow-teal-600/20';
-                btn.innerHTML = `<i data-lucide="unlock" class="w-4 h-4 text-white"></i><span class="hidden sm:inline">Режим вчителя</span>`;
-                if (badge) badge.classList.remove('hidden');
-            } else {
-                btn.className = 'px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition-all';
-                btn.innerHTML = `<i data-lucide="lock" class="w-4 h-4 text-teal-600"></i><span class="hidden sm:inline">Для вчителя</span>`;
-                if (badge) badge.classList.add('hidden');
-            }
-            if (window.lucide) lucide.createIcons();
         }
 
         function getTopicById(id) {
@@ -1637,8 +1868,9 @@ function draw() {
                 modDiv.appendChild(modHeader);
 
                 mod.topics.forEach(topic => {
-                    const isSelected = topic.id === currentTopicId;
-                    const isCompleted = completedTopics.has(topic.id);
+                    const itemKey = `topic-${topic.id}`;
+                    const isSelected = currentItemKey === itemKey;
+                    const isCompleted = completedItems.has(itemKey);
 
                     const btn = document.createElement('button');
                     btn.className = `w-full text-left px-3 py-2.5 rounded-xl text-xs font-medium transition-all flex items-start justify-between gap-2 ${
@@ -1647,7 +1879,7 @@ function draw() {
                             : 'text-slate-700 hover:bg-slate-100'
                     }`;
                     btn.onclick = () => {
-                        selectTopic(topic.id);
+                        selectItem(itemKey);
                         document.getElementById('sidebar').classList.add('-translate-x-full');
                     };
 
@@ -1667,7 +1899,41 @@ function draw() {
                     btn.appendChild(statusIcon);
                     modDiv.appendChild(btn);
                 });
-            // Render Topic & Module Useful Resources
+
+                // Render Module Mini-Project item at the end of each module in the sidebar menu
+                if (mod.miniProject) {
+                    const mpKey = `mp-${mIdx + 1}`;
+                    const isMpSelected = currentItemKey === mpKey;
+                    const isMpCompleted = completedItems.has(mpKey);
+
+                    const mpBtn = document.createElement('button');
+                    mpBtn.className = `w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold transition-all flex items-start justify-between gap-2 border ${
+                        isMpSelected
+                            ? 'bg-slate-900 text-teal-300 border-slate-900 shadow-sm'
+                            : 'bg-teal-50/80 text-teal-900 border-teal-200/90 hover:bg-teal-100/80'
+                    }`;
+                    mpBtn.onclick = () => {
+                        selectItem(mpKey);
+                        document.getElementById('sidebar').classList.add('-translate-x-full');
+                    };
+
+                    const leftWrap = document.createElement('span');
+                    leftWrap.className = 'leading-snug flex-1 flex items-start gap-2';
+                    leftWrap.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4 shrink-0 mt-0.5 ${isMpSelected ? 'text-teal-400' : 'text-teal-600'}"></i><span>${mod.miniProject.title}</span>`;
+
+                    const statusIcon = document.createElement('span');
+                    statusIcon.className = 'shrink-0 mt-0.5';
+                    if (isMpCompleted) {
+                        statusIcon.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 ${isMpSelected ? 'text-teal-400' : 'text-teal-600'}"></i>`;
+                    } else {
+                        statusIcon.innerHTML = `<i data-lucide="circle" class="w-4 h-4 ${isMpSelected ? 'text-slate-600' : 'text-teal-300'}"></i>`;
+                    }
+
+                    mpBtn.appendChild(leftWrap);
+                    mpBtn.appendChild(statusIcon);
+                    modDiv.appendChild(mpBtn);
+                }
+
                 list.appendChild(modDiv);
             });
 
@@ -1676,97 +1942,169 @@ function draw() {
         }
 
         function selectTopic(id) {
-            const data = getTopicById(id);
-            if (!data) return;
+            selectItem(`topic-${id}`);
+        }
 
-            currentTopicId = id;
-            const { module, moduleIndex, topic } = data;
+        function selectItem(itemKey) {
+            const navIndex = navSequence.findIndex(item => item.key === itemKey);
+            if (navIndex === -1) return;
 
-            // Update UI Headers & Content
-            document.getElementById('topic-module-badge').innerText = `Модуль ${moduleIndex}`;
-            document.getElementById('topic-number-badge').innerText = `Тема ${topic.id} з 16`;
-            document.getElementById('topic-title').innerText = topic.title;
-            document.getElementById('topic-theory-content').innerHTML = topic.theory;
-            document.getElementById('topic-fact-text').innerText = topic.fact;
+            currentItemKey = itemKey;
+            const navEntry = navSequence[navIndex];
 
-            // Render Topic Useful Resources
-            const topicResHeading = document.getElementById('topic-resources-heading');
-            const topicResList = document.getElementById('topic-resources-list');
-            if (topicResHeading) topicResHeading.innerText = `Корисні ресурси до Теми ${topic.id}`;
-            if (topicResList) {
-                topicResList.innerHTML = '';
-                (topic.resources || []).forEach(res => {
-                    const link = document.createElement('a');
-                    link.href = res.url;
-                    link.target = '_blank';
-                    link.rel = 'noopener noreferrer';
-                    link.className = 'group p-3 rounded-xl border border-teal-200/80 bg-teal-50/40 hover:bg-teal-50 hover:border-teal-400 transition-all flex items-start justify-between gap-2.5';
-                    link.innerHTML = `
-                        <div class="space-y-0.5">
-                            <div class="text-xs font-bold text-teal-900 group-hover:text-teal-700 leading-snug">${res.title}</div>
-                            <p class="text-[11px] text-slate-600 leading-snug">${res.desc}</p>
-                        </div>
-                        <i data-lucide="arrow-up-right" class="w-4 h-4 text-teal-600 shrink-0 mt-0.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"></i>
-                    `;
-                    topicResList.appendChild(link);
-                });
-            }
+            const theorySec = document.getElementById('topic-theory-section');
+            const factBox = document.getElementById('topic-fact-box');
+            const resBox = document.getElementById('topic-resources-box');
+            const tasksBox = document.getElementById('topic-tasks-box');
+            const mpView = document.getElementById('module-miniproject-view');
 
-            // Render 3 levels of tasks (+ Teacher instructions if unlocked)
-            const tasksContainer = document.getElementById('topic-tasks-container');
-            if (tasksContainer) {
-                tasksContainer.innerHTML = '';
-                const levelBadges = {
-                    "Базовий": "bg-teal-50 text-teal-700 border-teal-200",
-                    "Середній": "bg-slate-200/80 text-slate-800 border-slate-300",
-                    "Високий": "bg-slate-800 text-teal-300 border-slate-700"
-                };
-                (topic.tasks || []).forEach(taskItem => {
-                    const badgeClass = levelBadges[taskItem.level] || "bg-slate-100 text-slate-700 border-slate-200";
-                    const card = document.createElement('div');
-                    card.className = "p-3.5 rounded-xl bg-white border border-slate-200/90 space-y-2.5";
+            if (navEntry.type === 'topic') {
+                const data = getTopicById(navEntry.id);
+                if (!data) return;
+                const { moduleIndex, topic } = data;
 
-                    let teacherHtml = '';
-                    if (isTeacherMode && (taskItem.teacherNote || taskItem.teacherCode)) {
-                        const escapedSnippet = (taskItem.teacherCode || '')
-                            .replace(/&/g, '&amp;')
-                            .replace(/</g, '&lt;')
-                            .replace(/>/g, '&gt;');
-                        teacherHtml = `
-                            <div class="mt-2 pt-2.5 border-t border-dashed border-teal-200 bg-teal-50/60 rounded-lg p-2.5 space-y-1.5">
-                                <div class="text-[11px] font-bold text-teal-800 flex items-center gap-1.5">
-                                    <i data-lucide="graduation-cap" class="w-3.5 h-3.5 text-teal-600"></i>
-                                    <span>Методична вказівка для вчителя:</span>
-                                </div>
-                                <p class="text-xs text-slate-700 leading-relaxed">${taskItem.teacherNote || ''}</p>
-                                ${escapedSnippet ? `<pre class="bg-slate-900 text-teal-300 p-2 rounded-lg text-[11px] font-mono overflow-x-auto leading-snug"><code>${escapedSnippet}</code></pre>` : ''}
+                theorySec.classList.remove('hidden');
+                factBox.classList.remove('hidden');
+                resBox.classList.remove('hidden');
+                tasksBox.classList.remove('hidden');
+                mpView.classList.add('hidden');
+
+                document.getElementById('topic-module-badge').innerText = `Модуль ${moduleIndex}`;
+                document.getElementById('topic-number-badge').innerText = `Тема ${topic.id} з 16`;
+                document.getElementById('topic-title').innerText = topic.title;
+                document.getElementById('topic-theory-content').innerHTML = topic.theory;
+                document.getElementById('topic-fact-text').innerText = topic.fact;
+
+                // Render Topic Useful Resources
+                const topicResHeading = document.getElementById('topic-resources-heading');
+                const topicResList = document.getElementById('topic-resources-list');
+                if (topicResHeading) topicResHeading.innerText = `Корисні ресурси до Теми ${topic.id}`;
+                if (topicResList) {
+                    topicResList.innerHTML = '';
+                    (topic.resources || []).forEach(res => {
+                        const link = document.createElement('a');
+                        link.href = res.url;
+                        link.target = '_blank';
+                        link.rel = 'noopener noreferrer';
+                        link.className = 'group p-3 rounded-xl border border-teal-200/80 bg-teal-50/40 hover:bg-teal-50 hover:border-teal-400 transition-all flex items-start justify-between gap-2.5';
+                        link.innerHTML = `
+                            <div class="space-y-0.5">
+                                <div class="text-xs font-bold text-teal-900 group-hover:text-teal-700 leading-snug">${res.title}</div>
+                                <p class="text-[11px] text-slate-600 leading-snug">${res.desc}</p>
                             </div>
+                            <i data-lucide="arrow-up-right" class="w-4 h-4 text-teal-600 shrink-0 mt-0.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"></i>
                         `;
-                    }
+                        topicResList.appendChild(link);
+                    });
+                }
 
-                    card.innerHTML = `
-                        <div class="flex flex-col sm:flex-row sm:items-start gap-2.5">
-                            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border shrink-0 self-start ${badgeClass}">
-                                ${taskItem.level}
-                            </span>
-                            <p class="text-xs lg:text-sm text-slate-700 leading-relaxed">${taskItem.text}</p>
-                        </div>
-                        ${teacherHtml}
-                    `;
-                    tasksContainer.appendChild(card);
+                // Render 3 levels of tasks (+ Teacher instructions if unlocked)
+                const tasksContainer = document.getElementById('topic-tasks-container');
+                if (tasksContainer) {
+                    tasksContainer.innerHTML = '';
+                    const levelBadges = {
+                        "Базовий": "bg-teal-50 text-teal-700 border-teal-200",
+                        "Середній": "bg-slate-200/80 text-slate-800 border-slate-300",
+                        "Високий": "bg-slate-800 text-teal-300 border-slate-700"
+                    };
+                    (topic.tasks || []).forEach(taskItem => {
+                        const badgeClass = levelBadges[taskItem.level] || "bg-slate-100 text-slate-700 border-slate-200";
+                        const card = document.createElement('div');
+                        card.className = "p-3.5 rounded-xl bg-white border border-slate-200/90 space-y-2.5";
+
+                        let teacherHtml = '';
+                        if (isTeacherMode && (taskItem.teacherNote || taskItem.teacherCode)) {
+                            const escapedSnippet = (taskItem.teacherCode || '')
+                                .replace(/&/g, '&amp;')
+                                .replace(/</g, '&lt;')
+                                .replace(/>/g, '&gt;');
+                            teacherHtml = `
+                                <div class="mt-2 pt-2.5 border-t border-dashed border-teal-200 bg-teal-50/60 rounded-lg p-2.5 space-y-1.5">
+                                    <div class="text-[11px] font-bold text-teal-800 flex items-center gap-1.5">
+                                        <i data-lucide="graduation-cap" class="w-3.5 h-3.5 text-teal-600"></i>
+                                        <span>Методична вказівка для вчителя:</span>
+                                    </div>
+                                    <p class="text-xs text-slate-700 leading-relaxed">${taskItem.teacherNote || ''}</p>
+                                    ${escapedSnippet ? `<pre class="bg-slate-900 text-teal-300 p-2 rounded-lg text-[11px] font-mono overflow-x-auto leading-snug"><code>${escapedSnippet}</code></pre>` : ''}
+                                </div>
+                            `;
+                        }
+
+                        card.innerHTML = `
+                            <div class="flex flex-col sm:flex-row sm:items-start gap-2.5">
+                                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border shrink-0 self-start ${badgeClass}">
+                                    ${taskItem.level}
+                                </span>
+                                <p class="text-xs lg:text-sm text-slate-700 leading-relaxed">${taskItem.text}</p>
+                            </div>
+                            ${teacherHtml}
+                        `;
+                        tasksContainer.appendChild(card);
+                    });
+                }
+
+                document.getElementById('code-editor').value = topic.code;
+            } else {
+                // Mini-Project View
+                const mod = courseData[navEntry.moduleIndex];
+                const mp = mod.miniProject;
+
+                theorySec.classList.add('hidden');
+                factBox.classList.add('hidden');
+                resBox.classList.add('hidden');
+                tasksBox.classList.add('hidden');
+                mpView.classList.remove('hidden');
+
+                document.getElementById('topic-module-badge').innerText = `Модуль ${navEntry.moduleIndex + 1}`;
+                document.getElementById('topic-number-badge').innerText = `Мініпроєкт ${navEntry.moduleIndex + 1} з 4`;
+                document.getElementById('topic-title').innerText = mp.title;
+                document.getElementById('miniproject-goal').innerText = mp.goal;
+
+                const reqList = document.getElementById('miniproject-requirements');
+                reqList.innerHTML = '';
+                (mp.requirements || []).forEach(req => {
+                    const li = document.createElement('li');
+                    li.innerText = req;
+                    reqList.appendChild(li);
                 });
+
+                const mpTeacherNote = document.getElementById('miniproject-teacher-note');
+                if (isTeacherMode && mp.teacherNote) {
+                    mpTeacherNote.classList.remove('hidden');
+                    mpTeacherNote.innerHTML = `
+                        <div class="font-bold text-teal-800 flex items-center gap-1.5">
+                            <i data-lucide="graduation-cap" class="w-4 h-4 text-teal-600"></i>
+                            <span>Методичний орієнтир для вчителя:</span>
+                        </div>
+                        <p class="leading-relaxed">${mp.teacherNote}</p>
+                    `;
+                } else {
+                    mpTeacherNote.classList.add('hidden');
+                }
+
+                document.getElementById('load-miniproject-btn').onclick = () => {
+                    document.getElementById('code-editor').value = mp.starterCode;
+                    runCode();
+                };
+
+                document.getElementById('code-editor').value = mp.starterCode;
             }
 
             // Update Checkbox
             const checkbox = document.getElementById('topic-completed-checkbox');
-            checkbox.checked = completedTopics.has(id);
+            checkbox.checked = completedItems.has(itemKey);
 
             // Update Nav Buttons
-            document.getElementById('prev-topic-btn').disabled = (id === 1);
-            document.getElementById('next-topic-btn').disabled = (id === 16);
+            const prevBtn = document.getElementById('prev-topic-btn');
+            const nextBtn = document.getElementById('next-topic-btn');
+            prevBtn.disabled = (navIndex === 0);
+            nextBtn.disabled = (navIndex === navSequence.length - 1);
 
-            // Update Code Editor & Auto-run
-            document.getElementById('code-editor').value = topic.code;
+            const prevEntry = navSequence[navIndex - 1];
+            const nextEntry = navSequence[navIndex + 1];
+            document.getElementById('prev-btn-label').innerText = prevEntry && prevEntry.type === 'miniproject' ? 'Попередній мініпроєкт' : 'Попередній розділ';
+            document.getElementById('next-btn-label').innerText = nextEntry && nextEntry.type === 'miniproject' ? 'До мініпроєкту модуля' : 'Наступний розділ';
+
             renderSidebar();
             runCode();
         }
@@ -1868,21 +2206,21 @@ function draw() {
         });
 
         function updateProgress() {
-            const total = 16;
-            const current = completedTopics.size;
+            const total = navSequence.length;
+            const current = completedItems.size;
             const percentage = Math.round((current / total) * 100);
 
             document.getElementById('progress-text').innerText = `${percentage}%`;
             document.getElementById('progress-bar').style.width = `${percentage}%`;
 
-            localStorage.setItem('completed_topics_teal', JSON.stringify(Array.from(completedTopics)));
+            localStorage.setItem('completed_topics_teal', JSON.stringify(Array.from(completedItems)));
         }
 
         window.onload = function() {
             if (window.lucide) lucide.createIcons();
             updateTeacherModeUI();
             renderSidebar();
-            selectTopic(1);
+            selectItem('topic-1');
 
             // Teacher Password Enter Key & Backdrop Close
             const passInput = document.getElementById('teacher-password-input');
@@ -1911,11 +2249,16 @@ function draw() {
             document.getElementById('run-code-btn').onclick = runCode;
 
             document.getElementById('reset-code-btn').onclick = () => {
-                const data = getTopicById(currentTopicId);
-                if (data) {
-                    document.getElementById('code-editor').value = data.topic.code;
-                    runCode();
+                const navEntry = navSequence.find(item => item.key === currentItemKey);
+                if (!navEntry) return;
+                if (navEntry.type === 'topic') {
+                    const data = getTopicById(navEntry.id);
+                    if (data) document.getElementById('code-editor').value = data.topic.code;
+                } else {
+                    const mod = courseData[navEntry.moduleIndex];
+                    if (mod && mod.miniProject) document.getElementById('code-editor').value = mod.miniProject.starterCode;
                 }
+                runCode();
             };
 
             document.getElementById('clear-code-btn').onclick = () => {
@@ -1925,20 +2268,22 @@ function draw() {
                 if (window.lucide) lucide.createIcons();
             };
 
-            // Topic Navigation
+            // Topic & Mini-Project Navigation
             document.getElementById('prev-topic-btn').onclick = () => {
-                if (currentTopicId > 1) selectTopic(currentTopicId - 1);
+                const idx = navSequence.findIndex(item => item.key === currentItemKey);
+                if (idx > 0) selectItem(navSequence[idx - 1].key);
             };
             document.getElementById('next-topic-btn').onclick = () => {
-                if (currentTopicId < 16) selectTopic(currentTopicId + 1);
+                const idx = navSequence.findIndex(item => item.key === currentItemKey);
+                if (idx >= 0 && idx < navSequence.length - 1) selectItem(navSequence[idx + 1].key);
             };
 
             // Completed Checkbox
             document.getElementById('topic-completed-checkbox').onchange = (e) => {
                 if (e.target.checked) {
-                    completedTopics.add(currentTopicId);
+                    completedItems.add(currentItemKey);
                 } else {
-                    completedTopics.delete(currentTopicId);
+                    completedItems.delete(currentItemKey);
                 }
                 renderSidebar();
             };
