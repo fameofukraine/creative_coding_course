@@ -279,6 +279,10 @@
                             <i data-lucide="check-square" class="w-4 h-4 text-teal-600"></i> Критерії оцінювання та вимоги до реалізації
                         </h4>
                         <ul id="miniproject-requirements" class="list-disc pl-5 space-y-2 text-xs lg:text-sm text-slate-700 leading-relaxed"></ul>
+                        <div class="mt-3 p-3 rounded-xl bg-teal-50/80 border border-teal-200/80 flex items-start gap-2.5 text-xs text-teal-900">
+                            <i data-lucide="palette" class="w-4 h-4 text-teal-600 shrink-0 mt-0.5"></i>
+                            <span><b>Творча свобода кольору:</b> стартовий шаблон використовує базову палітру платформи лише як приклад. Ви можете та заохочуєтесь змінювати колірну гаму (використовувати контрастні поєднання, пастельні тони, режим <code class="font-mono bg-white/80 px-1 rounded">colorMode(HSB)</code> або власні HEX-коди) відповідно до задуму вашої роботи!</span>
+                        </div>
                     </div>
 
                     <div id="miniproject-teacher-note" class="hidden p-4 rounded-2xl bg-teal-50 border border-teal-200 text-xs lg:text-sm text-slate-800 space-y-1.5"></div>
@@ -716,14 +720,18 @@ function mousePressed() {
                 ],
                 miniProject: {
                     title: "Мініпроєкт 1. Генеративний арт-постер «Геометрія ритму»",
-                    goal: "Створіть інтерактивний генеративний постер, що поєднує вкладені цикли, геометричні примітиви, палітру кольорів та реакцію на рух або клік миші.",
+                    goal: "Створіть інтерактивний генеративний постер, що поєднує вкладені цикли, геометричні примітиви, власну гармонійну колірну палітру та реакцію на рух або клік миші.",
                     requirements: [
                         "Використати щонайменше два типи примітивів (ellipse, rect, line або triangle).",
                         "Застосувати вкладений цикл for для побудови ритмічної сітки.",
+                        "Підібрати власну виразну колірну гаму (змінити стартову палітру у масиві palette або задати градієнти RGB/HSB).",
                         "Реалізувати інтерактивність через mouseX / mouseY або mousePressed()."
                     ],
-                    teacherNote: "Оцінюється коректність границь циклу, гармонійність палітри та відсутність перевантаження полотна. Зверніть увагу на використання map() та random().",
+                    teacherNote: "Оцінюється коректність границь циклу, естетичність та контрастність обраної учнем колірної палітри, а також відсутність перевантаження полотна. Зверніть увагу на використання map() та random().",
                     starterCode: `// Мініпроєкт 1: Генеративний арт-постер
+// Експериментуйте з кольорами! Змініть HEX-коди у масиві palette на власні:
+let palette = ['#14b8a6', '#f59e0b', '#ec4899', '#8b5cf6', '#38bdf8'];
+let bgColor = '#0f172a';
 let seed = 42;
 
 function setup() {
@@ -733,21 +741,23 @@ function setup() {
 
 function draw() {
   randomSeed(seed);
-  background(15, 23, 42);
+  background(bgColor);
   let step = 45;
 
   for (let x = step; x < width; x += step) {
     for (let y = step; y < height; y += step) {
       let d = dist(x, y, mouseX, mouseY);
       let size = map(d, 0, 250, 36, 10, true);
+      let col = color(random(palette));
       
       if (random() > 0.5) {
-        fill(20, 184, 166, 210);
+        col.setAlpha(215);
+        fill(col);
         noStroke();
         ellipse(x, y, size, size);
       } else {
         noFill();
-        stroke(204, 251, 241);
+        stroke(col);
         strokeWeight(2);
         rect(x, y, size, size, 6);
       }
@@ -1028,19 +1038,26 @@ function draw() {
                 ],
                 miniProject: {
                     title: "Мініпроєкт 2. Інтерактивний фрактальний сад із частинками",
-                    goal: "Поєднайте рекурсивну побудову фрактального дерева з об'єктно-орієнтованою системою частинок (пелюсток або світлячків), що реагують на дії користувача.",
+                    goal: "Поєднайте рекурсивну побудову фрактального дерева з об'єктно-орієнтованою системою частинок (пелюсток, іскор або світлячків) у власній атмосферній колірній гамі.",
                     requirements: [
                         "Реалізувати рекурсивну функцію побудови гілок із умовою виходу.",
                         "Описати власний клас (class) для рухомих частинок із методами update() та show().",
+                        "Налаштувати власну колірну атмосферу (наприклад: весняна сакура, осінній ліс, нічний неон чи космічний сад).",
                         "Додати керування кутом нахилу або вітром за допомогою курсора миші."
                     ],
-                    teacherNote: "Перевірте дотримання балансу між глибиною рекурсії (поріг зупинки не менше 8–10 пікселів) та кількістю об'єктів у масиві частинок для стабільної частоти кадрів.",
+                    teacherNote: "Перевірте дотримання балансу між глибиною рекурсії (поріг зупинки не менше 8–10 пікселів), кількість об'єктів у масиві частинок та гармонійне поєднання кольорів фону, гілок і частинок.",
                     starterCode: `// Мініпроєкт 2: Фрактальний сад та світлячки
+// Налаштуйте власну колірну гаму (наприклад, для сакури або осіннього саду):
+let bgCol = '#0f172a';
+let treeCol = '#14b8a6';
+let glowColors = ['#fde047', '#f472b6', '#5eead4', '#fb923c'];
+
 class Firefly {
   constructor() {
     this.x = random(width);
-    this.y = random(height * 0.7);
+    this.y = random(height * 0.75);
     this.angle = random(TWO_PI);
+    this.col = color(random(glowColors));
   }
   update() {
     this.angle += 0.05;
@@ -1049,7 +1066,8 @@ class Firefly {
   }
   show() {
     noStroke();
-    fill(153, 246, 228, 180);
+    this.col.setAlpha(190);
+    fill(this.col);
     ellipse(this.x, this.y, 6, 6);
   }
 }
@@ -1058,17 +1076,17 @@ let fireflies = [];
 
 function setup() {
   createCanvas(360, 360);
-  for (let i = 0; i < 20; i++) fireflies.push(new Firefly());
+  for (let i = 0; i < 24; i++) fireflies.push(new Firefly());
 }
 
 function draw() {
-  background(15, 23, 42);
+  background(bgCol);
   for (let f of fireflies) {
     f.update();
     f.show();
   }
   translate(width / 2, height);
-  stroke(20, 184, 166);
+  stroke(treeCol);
   branch(75);
 }
 
@@ -1373,14 +1391,15 @@ function draw() {
                 ],
                 miniProject: {
                     title: "Мініпроєкт 3. Кінетична типографіка та процедурна мозаїка",
-                    goal: "Розробіть динамічну медіакомпозицію, що поєднує масив текстових символів, хвильову анімацію на основі шуму Перліна (noise) та матричні трансформації.",
+                    goal: "Розробіть динамічну медіакомпозицію, що поєднує масив текстових символів, хвильову анімацію на основі шуму Перліна (noise), колірні переходи та матричні трансформації.",
                     requirements: [
                         "Використати масив слів або символів для побудови типографічної композиції.",
                         "Застосувати функції push(), pop(), translate() або rotate() для анімації елементів.",
-                        "Реалізувати плавну зміну кольору або масштабу за допомогою sin() або noise()."
+                        "Реалізувати плавну зміну кольору (через lerpColor(), масив відтінків або режим HSB) та масштабу за допомогою sin() або noise()."
                     ],
-                    teacherNote: "Зверніть увагу на коректне використання індексів масиву через оператор остачі від ділення (%) та читабельність тексту на фоні.",
+                    teacherNote: "Зверніть увагу на коректне використання індексів масиву через оператор остачі від ділення (%), плавність колірних переходів lerpColor() та читабельність символів на обраному фоні.",
                     starterCode: `// Мініпроєкт 3: Кінетична типографіка
+// Змінюйте кольори colorStart та colorEnd для створення власного градієнта:
 let letters = "КРЕАТИВНИЙ КОД ".split("");
 
 function setup() {
@@ -1390,7 +1409,9 @@ function setup() {
 }
 
 function draw() {
-  background(15, 23, 42);
+  background('#0f172a');
+  let colorStart = color('#38bdf8'); // Початковий колір хвилі
+  let colorEnd = color('#f43f5e');   // Кінцевий колір хвилі
   let cols = 10;
   let step = width / cols;
 
@@ -1399,11 +1420,13 @@ function draw() {
       let x = i * step + step / 2;
       let y = j * step + step / 2;
       let n = noise(i * 0.2, j * 0.2, frameCount * 0.03);
+      let c = lerpColor(colorStart, colorEnd, n);
+      c.setAlpha(map(n, 0, 1, 100, 255));
       
       push();
       translate(x, y);
       rotate(map(n, 0, 1, -PI / 2, PI / 2));
-      fill(20, 184, 166, map(n, 0, 1, 80, 255));
+      fill(c);
       textSize(map(n, 0, 1, 10, 22));
       text(letters[(i + j) % letters.length], 0, 0);
       pop();
@@ -1706,16 +1729,20 @@ function draw() {
                 ],
                 miniProject: {
                     title: "Мініпроєкт 4. Інтерактивний дашборд та векторна інсталяція",
-                    goal: "Створіть інтерактивний програмний продукт із елементами графічного інтерфейсу (GUI-регуляторами), який візуалізує набір даних та реагує на дії користувача.",
+                    goal: "Створіть інтерактивний програмний продукт із елементами графічного інтерфейсу (GUI-регуляторами), який візуалізує набір даних у власній фірмовій колірній темі та реагує на дії користувача.",
                     requirements: [
                         "Додати щонайменше один елемент керування GUI (createSlider або createButton).",
                         "Візуалізувати масив числових даних із підписами та підсвічуванням активних елементів.",
+                        "Застосувати власну колірну схему візуалізації (наприклад, світлу або темну тему, індивідуальні кольори стовпчиків та акцент при наведенні).",
                         "Забезпечити миттєве оновлення графіки при зміні параметрів інтерфейсу."
                     ],
-                    teacherNote: "Оцінюється ергономіка розташування елементів керування (щоб слайдер не перекривав ключову графіку), інтерактивність та повнота візуалізації даних.",
+                    teacherNote: "Оцінюється ергономіка розташування елементів керування (щоб слайдер не перекривав ключову графіку), контрастність обраної колірної схеми, інтерактивність та повнота візуалізації даних.",
                     starterCode: `// Мініпроєкт 4: Інтерактивний дашборд даних
+// Налаштуйте власну колірну тему дашборду:
 let metrics = [45, 82, 64, 95, 73, 88];
 let labels = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+let barColors = ['#0d9488', '#0284c7', '#6366f1', '#ec4899', '#f59e0b', '#10b981'];
+let hoverColor = '#0f172a';
 let scaleSlider;
 
 function setup() {
@@ -1725,11 +1752,11 @@ function setup() {
 }
 
 function draw() {
-  background(248, 250, 252);
+  background('#f8fafc');
   let maxH = scaleSlider.value();
   let colW = (width - 40) / metrics.length;
 
-  fill(51, 65, 85);
+  fill('#334155');
   noStroke();
   textSize(11);
   textAlign(LEFT);
@@ -1740,10 +1767,10 @@ function draw() {
     let h = map(metrics[i], 0, 100, 10, maxH);
     let hover = mouseX > x && mouseX < x + colW - 8 && mouseY > height - 35 - h;
 
-    fill(hover ? '#0f172a' : '#0d9488');
+    fill(hover ? hoverColor : barColors[i % barColors.length]);
     rect(x, height - 35 - h, colW - 8, h, 6);
 
-    fill(15, 23, 42);
+    fill('#0f172a');
     textAlign(CENTER);
     text(labels[i], x + (colW - 8) / 2, height - 16);
     if (hover) text(metrics[i] + "%", x + (colW - 8) / 2, height - 42 - h);
