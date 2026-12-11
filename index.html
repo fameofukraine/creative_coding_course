@@ -68,6 +68,65 @@
             font-family: 'Fira Code', monospace;
             tab-size: 2;
         }
+        /* Editor syntax overlay: milky code + teal comments */
+        .code-editor-wrap {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: #0f172a;
+        }
+        .code-highlight-layer,
+        .code-editor-input {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.75rem; /* text-xs */
+            line-height: 1.625; /* leading-relaxed */
+            tab-size: 2;
+            padding: 1rem; /* p-4 */
+            margin: 0;
+            border: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            white-space: pre;
+            word-wrap: normal;
+            box-sizing: border-box;
+        }
+        .code-highlight-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            color: #F5F0E1; /* milky */
+            background: transparent;
+            z-index: 1;
+        }
+        .code-highlight-layer .tok-comment {
+            color: #5eead4; /* teal, ?? ? ?????? */
+        }
+        .code-highlight-layer .tok-string {
+            color: #FDE68A;
+        }
+        .code-highlight-layer .tok-number {
+            color: #FDBA74;
+        }
+        .code-highlight-layer .tok-keyword {
+            color: #FDEBD0;
+        }
+        .code-editor-input {
+            position: absolute;
+            inset: 0;
+            resize: none;
+            outline: none;
+            background: transparent;
+            color: transparent;
+            caret-color: #F5F0E1;
+            z-index: 2;
+        }
+        .code-editor-input::selection {
+            background: rgba(94, 234, 212, 0.25);
+        }
+        .code-editor-input::placeholder {
+            color: #64748b;
+        }
         #sandbox-iframe {
             width: 100%;
             height: 100%;
@@ -366,7 +425,10 @@
                             <span>💻 Код-редактор (p5.js)</span>
                             <span class="text-slate-500">Global Mode</span>
                         </div>
-                        <textarea id="code-editor" class="w-full h-full bg-slate-950 text-teal-300 p-4 code-editor text-xs resize-none focus:outline-none leading-relaxed" spellcheck="false"></textarea>
+                        <div class="code-editor-wrap flex-1 min-h-0">
+                            <pre id="code-highlight" aria-hidden="true" class="code-highlight-layer"></pre>
+                            <textarea id="code-editor" class="code-editor-input" spellcheck="false" wrap="off" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+                        </div>
                     </div>
 
                     <!-- Canvas Output -->
@@ -3265,7 +3327,7 @@ function draw() {
 
             if (!inspectingStudentObj) {
                 const saved = window.studentSavedCode[item.key];
-                document.getElementById('code-editor').value = saved !== undefined ? saved : item.code;
+                setEditorCode(saved !== undefined ? saved : item.code);
             }
 
             renderSidebar();
@@ -3320,7 +3382,7 @@ function draw() {
         function loadReferenceSolutionIntoEditor() {
             const item = getItemByKey(window.currentItemKey);
             if (item && item.referenceCode) {
-                document.getElementById('code-editor').value = item.referenceCode;
+                setEditorCode(item.referenceCode);
                 runCode();
             }
         }
@@ -3369,6 +3431,139 @@ function draw() {
                 valEl.innerText = `${avg} / 12`;
             }
         };
+
+        // =====================================================================
+        // CODE EDITOR (milky code + teal comments) HIGHLIGHT OVERLAY
+        // =====================================================================
+        function escapeEditorHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function highlightCodeForEditor(code) {
+            const src = String(code || '');
+            let out = '';
+            let i = 0;
+            const keywords = new Set([
+                'function','return','const','let','var','if','else','for','while','do','switch','case','break','continue',
+                'new','class','extends','super','this','try','catch','finally','throw','typeof','instanceof','in','of',
+                'true','false','null','undefined','async','await','import','from','export','default'
+            ]);
+
+            function isIdentStart(ch) { return /[A-Za-z_$]/.test(ch); }
+            function isIdent(ch) { return /[A-Za-z0-9_$]/.test(ch); }
+
+            while (i < src.length) {
+                const ch = src[i];
+                const next = src[i + 1];
+
+                // Line comment
+                if (ch === '/' && next === '/') {
+                    let j = i + 2;
+                    while (j < src.length && src[j] !== '\n') j++;
+                    out += '<span class="tok-comment">' + escapeEditorHtml(src.slice(i, j)) + '</span>';
+                    i = j;
+                    continue;
+                }
+                // Block comment
+                if (ch === '/' && next === '*') {
+                    let j = i + 2;
+                    while (j < src.length && !(src[j] === '*' && src[j + 1] === '/')) j++;
+                    j = Math.min(src.length, j + 2);
+                    out += '<span class="tok-comment">' + escapeEditorHtml(src.slice(i, j)) + '</span>';
+                    i = j;
+                    continue;
+                }
+                // Strings
+                if (ch === '"' || ch === "'" || ch === '`') {
+                    const quote = ch;
+                    let j = i + 1;
+                    while (j < src.length) {
+                        if (src[j] === '\\') { j += 2; continue; }
+                        if (quote !== '`' && src[j] === '\n') break;
+                        if (src[j] === quote) { j++; break; }
+                        j++;
+                    }
+                    out += '<span class="tok-string">' + escapeEditorHtml(src.slice(i, j)) + '</span>';
+                    i = j;
+                    continue;
+                }
+                // Numbers
+                if (/[0-9]/.test(ch)) {
+                    let j = i + 1;
+                    while (j < src.length && /[0-9.]/.test(src[j])) j++;
+                    out += '<span class="tok-number">' + escapeEditorHtml(src.slice(i, j)) + '</span>';
+                    i = j;
+                    continue;
+                }
+                // Identifiers / keywords
+                if (isIdentStart(ch)) {
+                    let j = i + 1;
+                    while (j < src.length && isIdent(src[j])) j++;
+                    const token = src.slice(i, j);
+                    if (keywords.has(token)) {
+                        out += '<span class="tok-keyword">' + escapeEditorHtml(token) + '</span>';
+                    } else {
+                        out += escapeEditorHtml(token);
+                    }
+                    i = j;
+                    continue;
+                }
+
+                out += escapeEditorHtml(ch);
+                i++;
+            }
+
+            if (src.endsWith('\n')) out += ' ';
+            return out;
+        }
+
+        function refreshEditorHighlight() {
+            const editor = document.getElementById('code-editor');
+            const hl = document.getElementById('code-highlight');
+            if (!editor || !hl) return;
+            hl.innerHTML = highlightCodeForEditor(editor.value);
+            syncEditorScroll();
+        }
+
+        function syncEditorScroll() {
+            const editor = document.getElementById('code-editor');
+            const hl = document.getElementById('code-highlight');
+            if (!editor || !hl) return;
+            hl.scrollTop = editor.scrollTop;
+            hl.scrollLeft = editor.scrollLeft;
+        }
+
+        function setEditorCode(code) {
+            const editor = document.getElementById('code-editor');
+            if (!editor) return;
+            if (editor.dataset.hlReady !== '1') initCodeEditor();
+            editor.value = code ?? '';
+            refreshEditorHighlight();
+        }
+
+        function initCodeEditor() {
+            const editor = document.getElementById('code-editor');
+            if (!editor || editor.dataset.hlReady === '1') return;
+            editor.dataset.hlReady = '1';
+            editor.addEventListener('input', refreshEditorHighlight);
+            editor.addEventListener('scroll', syncEditorScroll);
+            editor.addEventListener('keydown', (e) => {
+                if (e.key === 'Tab') {
+                    e.preventDefault();
+                    const start = editor.selectionStart;
+                    const end = editor.selectionEnd;
+                    const val = editor.value;
+                    editor.value = val.substring(0, start) + '  ' + val.substring(end);
+                    editor.selectionStart = editor.selectionEnd = start + 2;
+                    refreshEditorHighlight();
+                }
+            });
+            refreshEditorHighlight();
+        }
 
         // =====================================================================
         // SANDBOX EXECUTION & STUDENT WORK SAVING
@@ -4570,7 +4765,7 @@ function draw() {
             selectItem(itemKey);
 
             const savedCode = (st.savedCodeMap || {})[itemKey];
-            document.getElementById('code-editor').value = savedCode !== undefined ? savedCode : item.code;
+            setEditorCode(savedCode !== undefined ? savedCode : item.code);
             runCode();
 
             const banner = document.getElementById('teacher-inspect-banner');
@@ -4647,6 +4842,7 @@ function draw() {
         window.onload = function() {
             if (window.lucide) lucide.createIcons();
             applyRoleUIState();
+            initCodeEditor();
             renderSidebar();
             selectItem('topic-1');
 
@@ -4662,13 +4858,13 @@ function draw() {
             document.getElementById('reset-code-btn').onclick = () => {
                 const item = getItemByKey(window.currentItemKey);
                 if (item) {
-                    document.getElementById('code-editor').value = item.code;
+                    setEditorCode(item.code);
                     runCode();
                 }
             };
 
             document.getElementById('clear-code-btn').onclick = () => {
-                document.getElementById('code-editor').value = '';
+                setEditorCode('');
                 document.getElementById('canvas-container').innerHTML = '';
                 document.getElementById('console-output').innerHTML = `<i data-lucide="info" class="w-3.5 h-3.5 text-slate-400"></i><span>Полотно та редактор очищено.</span>`;
                 if (window.lucide) lucide.createIcons();
