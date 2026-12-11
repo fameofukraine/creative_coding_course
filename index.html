@@ -900,6 +900,23 @@
         </div>
     </div>
 
+
+<!-- Firebase config (для GitHub Pages / хмарної синхронізації) -->
+<script>
+    window.__firebase_config = JSON.stringify({
+      apiKey: "AIzaSyBQGWxpMwbx0U3zxaYujF5sgSK-1Ng943A",
+      authDomain: "creative-coding-course.firebaseapp.com",
+      projectId: "creative-coding-course",
+      storageBucket: "creative-coding-course.firebasestorage.app",
+      messagingSenderId: "19544567477",
+      appId: "1:19544567477:web:7a0e8d30ca5811eaf918fc"
+    });
+
+ 
+    // Має збігатися з шляхом у Firestore rules (за замовчуванням у коді: creative-coding-ua)
+    window.__app_id = "creative-coding-ua";
+  </script>
+
     <!-- =========================================================================
          FIREBASE CLOUD STORAGE & REAL-TIME SYNC MODULE
     ========================================================================== -->
@@ -919,43 +936,285 @@
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'creative-coding-ua';
 
+        // Synchronous preload from localStorage mirror so data is available ASAP.
+        try {
+            window.allStudentsCache = JSON.parse(localStorage.getItem('fallback_students_cache') || '[]');
+            window.allColleaguesCache = JSON.parse(localStorage.getItem('fallback_colleagues_cache') || '[]');
+            window.allClassesMetaCache = JSON.parse(localStorage.getItem('fallback_classes_cache') || '[]');
+        } catch (e) {
+            window.allStudentsCache = [];
+            window.allColleaguesCache = [];
+            window.allClassesMetaCache = [];
+        }
+
         function normalizeCode(raw) {
             return (raw || '').trim().toUpperCase();
         }
 
         function setSyncIndicator(state) {
             const dot = document.getElementById('cloud-sync-dot');
+            const syncLabel = document.getElementById('student-last-sync');
             if (!dot) return;
-            dot.classList.remove('bg-slate-300', 'bg-amber-400', 'bg-emerald-500', 'bg-rose-500');
-            if (state === 'online') dot.classList.add('bg-emerald-500');
-            else if (state === 'syncing') dot.classList.add('bg-amber-400');
-            else if (state === 'error') dot.classList.add('bg-rose-500');
-            else dot.classList.add('bg-slate-300');
+            dot.classList.remove('bg-slate-300', 'bg-amber-400', 'bg-emerald-500', 'bg-rose-500', 'bg-sky-500');
+            if (state === 'online') {
+                dot.classList.add('bg-emerald-500');
+                dot.title = '?????? ?????????????: ???????';
+                if (syncLabel && (syncLabel.innerText === '??????????...' || syncLabel.innerText === '???????? ??')) syncLabel.innerText = '????? ???????';
+            } else if (state === 'local') {
+                dot.classList.add('bg-sky-500');
+                dot.title = '???????? ???? ????? (IndexedDB): ???????';
+                if (syncLabel) syncLabel.innerText = '???????? ??';
+            } else if (state === 'syncing') {
+                dot.classList.add('bg-amber-400');
+                dot.title = '?????????????...';
+            } else if (state === 'error') {
+                dot.classList.add('bg-rose-500');
+                dot.title = '??????? ?????????????';
+            } else {
+                dot.classList.add('bg-slate-300');
+                dot.title = '?????? ?????????????';
+            }
         }
 
-        function loadLocalFallbackCaches() {
+        // ================================================================
+        // LOCAL DATABASE (IndexedDB) - primary persistent storage
+        // Stores: students, teachers, classes. Works offline/file://.
+        // localStorage is kept as a mirror/backup for compatibility.
+        // ================================================================
+        const LOCAL_DB_NAME = 'creative_coding_platform_db';
+        const LOCAL_DB_VERSION = 1;
+        let localDbPromise = null;
+
+        function openLocalDb() {
+            if (localDbPromise) return localDbPromise;
+            localDbPromise = new Promise((resolve) => {
+                if (!('indexedDB' in window)) {
+                    resolve(null);
+                    return;
+                }
+                try {
+                    const req = indexedDB.open(LOCAL_DB_NAME, LOCAL_DB_VERSION);
+                    req.onupgradeneeded = (e) => {
+                        const dbx = e.target.result;
+                        if (!dbx.objectStoreNames.contains('students')) {
+                            dbx.createObjectStore('students', { keyPath: 'studentId' });
+                        }
+                        if (!dbx.objectStoreNames.contains('teachers')) {
+                            dbx.createObjectStore('teachers', { keyPath: 'teacherCode' });
+                        }
+                        if (!dbx.objectStoreNames.contains('classes')) {
+                            dbx.createObjectStore('classes', { keyPath: 'name' });
+                        }
+                    };
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => resolve(null);
+                } catch (e) {
+                    resolve(null);
+                }
+            });
+            return localDbPromise;
+        }
+
+        function idbRequestToPromise(req) {
+            return new Promise((resolve, reject) => {
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        function idbTxDone(tx) {
+            return new Promise((resolve, reject) => {
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+                tx.onabort = () => reject(tx.error || new Error('IndexedDB transaction aborted'));
+            });
+        }
+
+        async function idbGetAll(storeName) {
+            const dbx = await openLocalDb();
+            if (!dbx) return null;
+            const tx = dbx.transaction(storeName, 'readonly');
+            const store = tx.objectStore(storeName);
+            const items = await idbRequestToPromise(store.getAll());
+            await idbTxDone(tx);
+            return Array.isArray(items) ? items : [];
+        }
+
+        async function idbPut(storeName, value) {
+            const dbx = await openLocalDb();
+            if (!dbx) return false;
+            const tx = dbx.transaction(storeName, 'readwrite');
+            tx.objectStore(storeName).put(value);
+            await idbTxDone(tx);
+            return true;
+        }
+
+        async function idbDelete(storeName, key) {
+            const dbx = await openLocalDb();
+            if (!dbx) return false;
+            const tx = dbx.transaction(storeName, 'readwrite');
+            tx.objectStore(storeName).delete(key);
+            await idbTxDone(tx);
+            return true;
+        }
+
+        async function idbBulkPut(storeName, items) {
+            const dbx = await openLocalDb();
+            if (!dbx) return false;
+            const tx = dbx.transaction(storeName, 'readwrite');
+            const store = tx.objectStore(storeName);
+            for (const item of items) store.put(item);
+            await idbTxDone(tx);
+            return true;
+        }
+
+        function normalizeStudentRecord(s) {
+            const code = normalizeCode(s.studentId || s.id || '');
+            if (!code) return null;
+            return {
+                studentId: code,
+                name: (s.name || code).toString().trim(),
+                group: (s.group || '').toString().trim(),
+                completedItems: Array.isArray(s.completedItems) ? s.completedItems : [],
+                savedCodeMap: (s.savedCodeMap && typeof s.savedCodeMap === 'object') ? s.savedCodeMap : {},
+                gradesMap: (s.gradesMap && typeof s.gradesMap === 'object') ? s.gradesMap : {},
+                updatedAt: s.updatedAt || new Date().toISOString()
+            };
+        }
+
+        function normalizeTeacherRecord(t) {
+            const code = normalizeCode(t.teacherCode || t.id || '');
+            if (!code) return null;
+            return {
+                teacherCode: code,
+                name: (t.name || code).toString().trim(),
+                subject: (t.subject || '???????????').toString().trim(),
+                updatedAt: t.updatedAt || new Date().toISOString()
+            };
+        }
+
+        function normalizeClassRecord(c) {
+            const name = (c.name || '').toString().trim();
+            if (!name) return null;
+            return {
+                name,
+                teacherCode: normalizeCode(c.teacherCode || 'LEAD-TEACHER') || 'LEAD-TEACHER',
+                teacherName: (c.teacherName || '???????? ???????').toString().trim(),
+                updatedAt: c.updatedAt || new Date().toISOString()
+            };
+        }
+
+        function readLocalStorageCaches() {
             try {
-                window.allStudentsCache = JSON.parse(localStorage.getItem('fallback_students_cache') || '[]');
-                window.allColleaguesCache = JSON.parse(localStorage.getItem('fallback_colleagues_cache') || '[]');
-                window.allClassesMetaCache = JSON.parse(localStorage.getItem('fallback_classes_cache') || '[]');
+                const students = JSON.parse(localStorage.getItem('fallback_students_cache') || '[]');
+                const teachers = JSON.parse(localStorage.getItem('fallback_colleagues_cache') || '[]');
+                const classes = JSON.parse(localStorage.getItem('fallback_classes_cache') || '[]');
+                return {
+                    students: Array.isArray(students) ? students.map(normalizeStudentRecord).filter(Boolean) : [],
+                    teachers: Array.isArray(teachers) ? teachers.map(normalizeTeacherRecord).filter(Boolean) : [],
+                    classes: Array.isArray(classes) ? classes.map(normalizeClassRecord).filter(Boolean) : []
+                };
             } catch (e) {
-                window.allStudentsCache = [];
-                window.allColleaguesCache = [];
-                window.allClassesMetaCache = [];
+                return { students: [], teachers: [], classes: [] };
             }
         }
 
         function persistLocalFallbackCaches() {
-            localStorage.setItem('fallback_students_cache', JSON.stringify(window.allStudentsCache));
-            localStorage.setItem('fallback_colleagues_cache', JSON.stringify(window.allColleaguesCache));
-            localStorage.setItem('fallback_classes_cache', JSON.stringify(window.allClassesMetaCache));
+            // Mirror to localStorage (sync) for backup/compatibility.
+            localStorage.setItem('fallback_students_cache', JSON.stringify(window.allStudentsCache || []));
+            localStorage.setItem('fallback_colleagues_cache', JSON.stringify(window.allColleaguesCache || []));
+            localStorage.setItem('fallback_classes_cache', JSON.stringify(window.allClassesMetaCache || []));
+            // Persist to IndexedDB (async, fire-and-forget).
+            persistLocalDbCaches().catch(() => {});
+        }
+
+        async function persistLocalDbCaches() {
+            const dbx = await openLocalDb();
+            if (!dbx) return;
+            const students = (window.allStudentsCache || []).map(normalizeStudentRecord).filter(Boolean);
+            const teachers = (window.allColleaguesCache || []).map(normalizeTeacherRecord).filter(Boolean);
+            const classes = (window.allClassesMetaCache || []).map(normalizeClassRecord).filter(Boolean);
+
+            // Replace-store strategy keeps DB in sync with in-memory state (including deletions).
+            await idbReplaceStore('students', students);
+            await idbReplaceStore('teachers', teachers);
+            await idbReplaceStore('classes', classes);
+        }
+
+        async function idbReplaceStore(storeName, items) {
+            const dbx = await openLocalDb();
+            if (!dbx) return;
+            const tx = dbx.transaction(storeName, 'readwrite');
+            const store = tx.objectStore(storeName);
+            store.clear();
+            for (const item of items) store.put(item);
+            await idbTxDone(tx);
+        }
+
+        function preloadLocalCachesSync() {
+            // Synchronous preload from localStorage mirror so UI has data immediately
+            // (the main non-module script may run before this module finishes).
+            const ls = readLocalStorageCaches();
+            if (!Array.isArray(window.allStudentsCache) || window.allStudentsCache.length === 0) window.allStudentsCache = ls.students;
+            if (!Array.isArray(window.allColleaguesCache) || window.allColleaguesCache.length === 0) window.allColleaguesCache = ls.teachers;
+            if (!Array.isArray(window.allClassesMetaCache) || window.allClassesMetaCache.length === 0) window.allClassesMetaCache = ls.classes;
+        }
+
+        async function loadLocalFallbackCaches() {
+            const ls = readLocalStorageCaches();
+            // Make data available immediately.
+            preloadLocalCachesSync();
+            try {
+                const dbx = await openLocalDb();
+                if (!dbx) {
+                    window.allStudentsCache = ls.students;
+                    window.allColleaguesCache = ls.teachers;
+                    window.allClassesMetaCache = ls.classes;
+                    return;
+                }
+                let [students, teachers, classes] = await Promise.all([
+                    idbGetAll('students'),
+                    idbGetAll('teachers'),
+                    idbGetAll('classes')
+                ]);
+                students = Array.isArray(students) ? students.map(normalizeStudentRecord).filter(Boolean) : [];
+                teachers = Array.isArray(teachers) ? teachers.map(normalizeTeacherRecord).filter(Boolean) : [];
+                classes = Array.isArray(classes) ? classes.map(normalizeClassRecord).filter(Boolean) : [];
+
+                // One-time migration: if IndexedDB is empty but localStorage has data, import it.
+                const dbEmpty = students.length === 0 && teachers.length === 0 && classes.length === 0;
+                const lsHasData = ls.students.length > 0 || ls.teachers.length > 0 || ls.classes.length > 0;
+                if (dbEmpty && lsHasData) {
+                    students = ls.students;
+                    teachers = ls.teachers;
+                    classes = ls.classes;
+                    await idbBulkPut('students', students);
+                    await idbBulkPut('teachers', teachers);
+                    await idbBulkPut('classes', classes);
+                }
+
+                window.allStudentsCache = students;
+                window.allColleaguesCache = teachers;
+                window.allClassesMetaCache = classes;
+                // Keep localStorage mirror in sync.
+                localStorage.setItem('fallback_students_cache', JSON.stringify(students));
+                localStorage.setItem('fallback_colleagues_cache', JSON.stringify(teachers));
+                localStorage.setItem('fallback_classes_cache', JSON.stringify(classes));
+            } catch (e) {
+                window.allStudentsCache = ls.students;
+                window.allColleaguesCache = ls.teachers;
+                window.allClassesMetaCache = ls.classes;
+            }
         }
 
         async function initCloud() {
-            loadLocalFallbackCaches();
+            // Load local DB first so the app works offline / without Firebase.
+            await loadLocalFallbackCaches();
+            refreshAllAdminAndJournalViews();
             try {
                 if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-                    setSyncIndicator('online');
+                    // No cloud config: run in local-database mode.
+                    setSyncIndicator('local');
                     return;
                 }
                 const firebaseConfig = JSON.parse(__firebase_config);
@@ -980,7 +1239,8 @@
                     }
                 });
             } catch (err) {
-                setSyncIndicator('online');
+                // Firebase unavailable -> keep using local DB silently.
+                setSyncIndicator('local');
             }
         }
 
@@ -1065,14 +1325,15 @@
 
         window.loginStudentByCode = async function(rawCode) {
             const code = normalizeCode(rawCode);
-            if (!code) return { ok: false, error: 'Введіть персональний код учня.' };
+            if (!code) return { ok: false, error: '??????? ???????????? ??? ????.' };
 
+            // Cloud mode (when Firebase is configured)
             if (cloudReady && db) {
                 try {
                     const ref = doc(db, 'artifacts', appId, 'public', 'data', 'student_accounts', code);
                     const snap = await getDoc(ref);
                     if (!snap.exists()) {
-                        return { ok: false, error: `Учня з кодом «${code}» не знайдено. Перевірте код або зверніться до вчителя.` };
+                        return { ok: false, error: `???? ? ????? ?${code}? ?? ????????. ?????????? ?? ???????.` };
                     }
                     applyStudentAccountData(code, snap.data());
 
@@ -1092,22 +1353,25 @@
                         }
                         const syncLabel = document.getElementById('student-last-sync');
                         if (syncLabel && liveData.updatedAt) {
-                            syncLabel.innerText = new Date(liveData.updatedAt).toLocaleTimeString('uk-UA');
+                            syncLabel.innerText = '?????: ' + new Date(liveData.updatedAt).toLocaleTimeString('uk-UA');
                         }
                     });
 
                     return { ok: true };
                 } catch (err) {
-                    return { ok: false, error: 'Помилка підключення до бази даних.' };
+                    return { ok: false, error: '??????? ??????????? ?? ?????. ????????? ?? ???.' };
                 }
-            } else {
-                const found = window.allStudentsCache.find(s => normalizeCode(s.studentId || s.id) === code);
-                if (!found) {
-                    return { ok: false, error: `Учня з кодом «${code}» не знайдено.` };
-                }
-                applyStudentAccountData(code, found);
-                return { ok: true };
             }
+
+            // Local database mode (IndexedDB/localStorage) - default
+            const found = window.allStudentsCache.find(s => normalizeCode(s.studentId || s.id) === code);
+            if (!found) {
+                return { ok: false, error: `???? ? ????? ?${code}? ?? ???????? ? ???? ?????. ?????????? ?? ???????.` };
+            }
+            applyStudentAccountData(code, found);
+            const syncLabel = document.getElementById('student-last-sync');
+            if (syncLabel) syncLabel.innerText = '???????? ??';
+            return { ok: true };
         };
 
         window.cleanupActiveStudentListener = function() {
@@ -1154,14 +1418,20 @@
                     const ref = doc(db, 'artifacts', appId, 'public', 'data', 'student_accounts', code);
                     await setDoc(ref, payload, { merge: true });
                 } catch (e) {
-                    setSyncIndicator('error');
+                    // Cloud failed, but local DB is already saved.
+                    setSyncIndicator('local');
+                    const syncLabel = document.getElementById('student-last-sync');
+                    if (syncLabel) syncLabel.innerText = '????????: ' + new Date().toLocaleTimeString('uk-UA');
                     return;
                 }
             }
 
-            setSyncIndicator('online');
+            setSyncIndicator(cloudReady && db ? 'online' : 'local');
             const syncLabel = document.getElementById('student-last-sync');
-            if (syncLabel) syncLabel.innerText = new Date().toLocaleTimeString('uk-UA');
+            if (syncLabel) {
+                const t = new Date().toLocaleTimeString('uk-UA');
+                syncLabel.innerText = (cloudReady && db) ? ('?????: ' + t) : ('????????: ' + t);
+            }
         };
 
         window.upsertTeacherAccount = async function(teacherObj) {
