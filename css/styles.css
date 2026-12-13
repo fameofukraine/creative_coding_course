@@ -1,0 +1,113 @@
+/* =========================================================================
+   Креативне програмування — власні стилі платформи
+   (підключено з index.html: <link rel="stylesheet" href="css/styles.css">)
+   ========================================================================= */
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #0d9488;
+        }
+        .code-editor {
+            font-family: 'Fira Code', monospace;
+            tab-size: 2;
+        }
+        /* Editor syntax overlay: milky code + teal comments */
+        .code-editor-wrap {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: #020617; /* same as original bg-slate-950 */
+        }
+        .code-highlight-layer,
+        .code-editor-input {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.75rem; /* text-xs */
+            line-height: 1.625; /* leading-relaxed */
+            tab-size: 2;
+            padding: 1rem; /* p-4 */
+            margin: 0;
+            border: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            white-space: pre;
+            word-wrap: normal;
+            box-sizing: border-box;
+        }
+        .code-highlight-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            color: #F5F0E1; /* milky */
+            background: transparent;
+            z-index: 1;
+        }
+        .code-highlight-layer .tok-comment {
+            color: #5eead4; /* teal, як і раніше */
+        }
+        .code-highlight-layer .tok-string {
+            color: #FDE68A;
+        }
+        .code-highlight-layer .tok-number {
+            color: #FDBA74;
+        }
+        .code-highlight-layer .tok-keyword {
+            color: #FDEBD0;
+        }
+        .code-editor-input {
+            position: absolute;
+            inset: 0;
+            resize: none;
+            outline: none;
+            background: transparent;
+            color: transparent;
+            caret-color: #F5F0E1;
+            z-index: 2;
+        }
+        .code-editor-input::selection {
+            background: rgba(94, 234, 212, 0.25);
+        }
+        .code-editor-input::placeholder {
+            color: #64748b;
+        }
+        #sandbox-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            border-radius: 0.75rem;
+            background: transparent;
+        }
+        /* Collapsible sidebar (desktop) */
+        #sidebar.desktop-collapsed { display: none !important; }
+        /* Resizable workspace panes */
+        #workspace-split { --lesson-pane-width: 50%; }
+        #lesson-pane { width: var(--lesson-pane-width); min-width: 300px; }
+        #sandbox-pane { width: calc(100% - var(--lesson-pane-width) - 10px); min-width: 340px; min-height: 0; }
+        #workspace-resizer {
+            width: 10px; cursor: col-resize; background: #e2e8f0;
+            border-left: 1px solid #cbd5e1; border-right: 1px solid #cbd5e1;
+            position: relative; flex: 0 0 10px; touch-action: none; align-self: stretch;
+        }
+        #workspace-resizer:hover, #workspace-resizer.dragging { background: #99f6e4; }
+        #workspace-resizer::before {
+            content: ''; position: absolute; top: 50%; left: 50%; width: 4px; height: 34px;
+            transform: translate(-50%, -50%); border-radius: 9999px; background: #94a3b8;
+            box-shadow: 0 -8px 0 #94a3b8, 0 8px 0 #94a3b8;
+        }
+        body.resizing-workspace { cursor: col-resize; user-select: none; }
+        body.resizing-workspace #sandbox-iframe { pointer-events: none; }
+        @media (max-width: 1023px) {
+            #workspace-split { --lesson-pane-width: 100%; }
+            #lesson-pane, #sandbox-pane { width: 100% !important; min-width: 0; }
+            #workspace-resizer { display: none !important; }
+        }
